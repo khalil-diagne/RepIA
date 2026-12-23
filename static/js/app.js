@@ -11,8 +11,8 @@ const WORKER_TIMEOUT_MS = 12000;
 const RES_MAX = 640;
 const RES_MIN = 320;
 const RES_PAS = 64;
-const SEUIL_DIMINUER = 50;
-const SEUIL_AUGMENTER = 22;
+const SEUIL_DIMINUER = 5;   // Seuil bas: diminuer la résolution rapidement pour de meilleures FPS
+const SEUIL_AUGMENTER = 7;    // Seuil modéré: augmenter la résolution modérément pour fluidité
 
 const ALPHA_LISSAGE = 0.55;
 const PERIODE_ALERTE_AUDIO = 30000;
@@ -81,7 +81,7 @@ let moyenInf = 0;
 let nbMesures = 0;
 let dernierEnvoiAt = 0;
 let compteurFrames = 0;
-let diviseurFrames = 1;
+let diviseurFrames = 3;  // Start with frame skipping for immediate performance boost
 let dernierResultAt = 0;
 
 let fpsMax = 0;
@@ -434,9 +434,8 @@ function onPose(raw) {
 
     if (!enRepos) {
         if (detecteur.temps) {
-            if (repsCible > 0 && detecteur.compteur >= repsCible) {
-                verifierSerie(detecteur.compteur);
-            }
+            // Plank: timer already handled by gererTempsPlank;
+            // no rep-target check since plank counts seconds, not reps.
         } else {
             const apres = detecteur.compteur;
             if (apres > dernierCompteurVu) {
